@@ -5,26 +5,33 @@
       <div style="margin-top: 5px; margin-bottom: 30px">基于Agent智能预约系统</div>
 
       <el-form :model="form" label-width="auto" style="max-width: 600px">
-        <el-form-item label="账号">
+        <el-form-item>
           <el-input
             size="large"
             v-model="form.username"
             placeholder="请输入账号"
-            prefix-icon="User"
+            :prefix-icon="User"
           />
         </el-form-item>
-        <el-form-item label="账号">
+        <el-form-item>
           <el-input
             type="password"
             size="large"
             v-model="form.password"
             placeholder="请输入密码"
-            prefix-icon="Lock"
+            :prefix-icon="Lock"
             show-password
           />
         </el-form-item>
         <div>
-          <el-button type="primary" size="large" style="width: 100%">登录</el-button>
+          <el-button
+            type="primary"
+            size="large"
+            style="width: 100%"
+            @click="login"
+            :loading="loadingValue"
+            >登录</el-button
+          >
           <div style="text-align: right; margin-top: 20px">
             还没有账号？请<a style="color: var(--el-color-primary)" href="/register">注册</a>
           </div>
@@ -35,14 +42,26 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { User, Lock } from '@element-plus/icons-vue'
-import { el } from 'element-plus/es/locales.mjs'
+import { ElMessage } from 'element-plus'
+import router from '@/router'
 
 const form = reactive({
   username: '',
   password: ''
 })
+
+const loadingValue = ref(false)
+
+const login = () => {
+  loadingValue.value = true
+  setTimeout(() => {
+    loadingValue.value = false
+    ElMessage.success('登录成功')
+    router.push('/manager/home')
+  }, 2000)
+}
 </script>
 
 <style scoped>
