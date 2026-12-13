@@ -11,7 +11,7 @@ const app = createApp(App)
 
 app.use(router)
 app.use(ElementPlus, {
-  locale: 'zh-cn'
+  locale: zhCn
 })
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
