@@ -20,7 +20,7 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50), comment="账号", nullable=False)
     
     # 定义 password 字段
-    password: Mapped[str] = mapped_column(String(50), comment="密码", nullable=False)
+    password: Mapped[str] = mapped_column(String(255), comment="密码", nullable=False)
     
     # 定义 name 字段（真实姓名）
     name: Mapped[str] = mapped_column(String(50), comment="名称", nullable=False)

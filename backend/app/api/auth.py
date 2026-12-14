@@ -17,10 +17,14 @@ from app.models.user import User
 # 导入响应模型，用来格式化返回数据
 from app.schemes.user import UserResponse
 
+from app.utils.password import verify_password
+
+from app.utils.jwt import create_access_token
+
 # 创建路由实例
 # prefix="/api/v1/auth"：这个分组下所有接口都会自动加上这个前缀
 # tags=["权限验证"]：在 Swagger 文档里，这个分组的名字叫“权限验证”
-router = APIRouter(prefix="/api/v1/auth", tags=["权限验证"])
+router = APIRouter(prefix="/auth", tags=["权限验证"])
 
 # 定义一个 POST 请求，路径是 /login（加上前缀就是 /api/v1/auth/login）
 @router.post("/login")
@@ -38,13 +42,21 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         return {"code": 400, "message": "账号不存在"}
         
     # 判断密码是否匹配（这里现在是明文比对，建议后续加密）
-    if user.password != data.password:
+    if not verify_password(data.password, user.password):
         return {"code": 400, "message": "账号或密码错误"}
+
+    if user.status == 0:
+        return {"code": 403, "message": "账号已被禁用，请联系管理员"}
+
+    token  = create_access_token(user.id)  # 生成 JWT token，这里传入的是用户的 id
 
     # 如果都正确，返回成功结果
     return {
         "code": 200,
         "message": "登录成功",
         # UserResponse.model_validate(user)：把查出来的 SQLAlchemy 对象转换成 Pydantic 对象，自动过滤掉 password 字段
-        "data": UserResponse.model_validate(user),
+        "data": {
+            "token": token,
+            "user": UserResponse.model_validate(user)   
+        }
     }

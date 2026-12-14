@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # 声明一个叫 DATABASE_URL 的变量，类型是字符串
     # 这里的变量名必须和 .env 文件里的键名一模一样（全大写）
     DATABASE_URL: str
+    JWT_SECRET_KEY: str
+    JWT_EXPIRE_HOURS: int = 24
+    JWT_ALGORITHM: str = "HS256"  # 给 JWT_ALGORITHM 设置默认值为 "HS256"，如果 .env 文件里没有这个键，就会用这个默认值
 
     # model_config 是 Pydantic 的固定配置项
     model_config = SettingsConfigDict(
