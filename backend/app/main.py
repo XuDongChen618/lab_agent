@@ -14,6 +14,16 @@ from app.api.auth import router as auth_router
 
 from app.api import api
 
+from fastapi import HTTPException
+from fastapi.exceptions import RequestValidationError
+from app.common.exceptions import (
+    BusinessException,
+    bussiness_excpetion_hadler,
+    http_excpetion_hadler,
+    validation_excpetion_hadler,
+    global_excpetion_hadler,
+)
+
 # 核心：让 SQLAlchemy 根据 Base 下所有继承的模型，自动去数据库里创建表
 # 如果表已经存在，会自动跳过，不会报错
 Base.metadata.create_all(bind=engine)
@@ -24,6 +34,13 @@ app.include_router(api)  # 把 api.py 里的路由注册到 app 上
 
 # 把 auth_router 里的所有接口（比如 /login）注册到 app 上
 app.include_router(auth_router)
+
+# 注册异常处理器
+app.add_exception_handler(BusinessException, bussiness_excpetion_hadler)
+app.add_exception_handler(HTTPException, http_excpetion_hadler)
+app.add_exception_handler(RequestValidationError, validation_excpetion_hadler)
+# 全局的异常兜底，必须放在最后注册！！
+app.add_exception_handler(Exception, global_excpetion_hadler)
 
 # 定义一个根路径的 GET 接口，用来测试服务是否正常
 @app.get("/")

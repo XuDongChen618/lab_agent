@@ -1,9 +1,11 @@
 # APIRouter：用来创建路由分组的类（把相关的接口写在一起）
 # Depends：FastAPI 的依赖注入工具，用来在路由函数里自动调用其他函数（比如获取数据库连接）
 from fastapi import APIRouter, Depends
+from app.common.exceptions import BusinessException
+from app.common.response import Response
 
 # 导入我们刚才定义的登录请求模型
-from app.schemes.auth import LoginRequest
+from app.schemes.auth import LoginRequest, LoginResponse
 
 # 导入 SQLAlchemy 的 Session 类，用来做类型注解
 from sqlalchemy.orm import Session
@@ -39,24 +41,19 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 
     # 判断账号是否存在
     if not user:
-        return {"code": 400, "message": "账号不存在"}
+        raise BusinessException(message="账号不存在")
         
-    # 判断密码是否匹配（这里现在是明文比对，建议后续加密）
+    # 判断密码是否匹配
     if not verify_password(data.password, user.password):
-        return {"code": 400, "message": "账号或密码错误"}
+        raise BusinessException(message="账号密码错误")
 
     if user.status == 0:
-        return {"code": 403, "message": "账号已被禁用，请联系管理员"}
-
+        raise BusinessException(message="账号被禁用")
+    
     token  = create_access_token(user.id)  # 生成 JWT token，这里传入的是用户的 id
 
     # 如果都正确，返回成功结果
-    return {
-        "code": 200,
-        "message": "登录成功",
-        # UserResponse.model_validate(user)：把查出来的 SQLAlchemy 对象转换成 Pydantic 对象，自动过滤掉 password 字段
-        "data": {
-            "token": token,
-            "user": UserResponse.model_validate(user)   
-        }
-    }
+    return Response.success(
+        message="登陆成功",
+        data= LoginResponse(token=token,user=UserResponse.model_validate(user))
+        )
