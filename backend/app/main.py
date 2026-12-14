@@ -1,7 +1,28 @@
+# 导入 FastAPI 核心类，用来创建应用
 from fastapi import FastAPI
 
+# 导入 User 模型。这一步非常关键！
+# 虽然这里看起来没用到 User，但只有导入了它，它才会被注册到 Base 的 metadata 里，
+# 下面执行 create_all 时，才能知道有 users 这张表要创建
+from app.models.user import User
+
+# 导入数据库引擎和基类
+from app.database import engine, Base
+
+# 导入 auth.py 里的路由实例，并起个别名避免冲突
+from app.api.auth import router as auth_router
+
+# 核心：让 SQLAlchemy 根据 Base 下所有继承的模型，自动去数据库里创建表
+# 如果表已经存在，会自动跳过，不会报错
+Base.metadata.create_all(bind=engine)
+
+# 创建 FastAPI 应用实例
 app = FastAPI()
 
+# 把 auth_router 里的所有接口（比如 /login）注册到 app 上
+app.include_router(auth_router)
+
+# 定义一个根路径的 GET 接口，用来测试服务是否正常
 @app.get("/")
 def root():
     return {"message": "Hello FastAPI"}
