@@ -14,6 +14,8 @@ from app.api.auth import router as auth_router
 
 from app.api import api
 
+from starlette.middleware.cors import CORSMiddleware
+
 from fastapi import HTTPException
 from fastapi.exceptions import RequestValidationError
 from app.common.exceptions import (
@@ -41,6 +43,19 @@ app.add_exception_handler(HTTPException, http_excpetion_hadler)
 app.add_exception_handler(RequestValidationError, validation_excpetion_hadler)
 # 全局的异常兜底，必须放在最后注册！！
 app.add_exception_handler(Exception, global_excpetion_hadler)
+
+origins = [
+	"http://localhost:5173",
+	"http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+	CORSMiddleware,
+	allow_origins=origins,        # 允许的前端源，不要直接写 ["*"]
+	allow_credentials=True,       # ✅ 关键：允许前端携带 Authorization token
+	allow_methods=["*"],          # 允许所有请求方法 GET POST PUT DELETE OPTIONS
+	allow_headers=["*"],          # 允许所有请求头（包含Authorization）
+)
 
 # 定义一个根路径的 GET 接口，用来测试服务是否正常
 @app.get("/")

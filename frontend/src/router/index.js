@@ -18,4 +18,17 @@ const router = createRouter({
   ]
 })
 
+import { getToken } from '@/utils/auth'
+
+// 路由守卫：验证token
+router.beforeEach((to, from) => {
+  const token = getToken()
+
+  if (to.path === '/login' || to.path === '/register') {
+    return true
+  } else {
+    return token ? true : '/login'
+  }
+})
+
 export default router

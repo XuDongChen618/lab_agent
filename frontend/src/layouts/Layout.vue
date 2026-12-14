@@ -23,7 +23,7 @@
             </div>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="logout">退出登录</el-dropdown-item>
+                <el-dropdown-item @click="handlelogout">退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -62,7 +62,8 @@
 import { Menu as IconMenu, House, Setting, User } from '@element-plus/icons-vue'
 import router from '@/router'
 
-const logout = () => {
+const handlelogout = () => {
+  logout()
   router.push('/login')
 }
 </script>
